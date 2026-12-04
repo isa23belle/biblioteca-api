@@ -1,0 +1,187 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "API de Gerenciamento de Biblioteca",
+    "description": "API RESTful desenvolvida com Node.js, Express e Prisma seguindo Clean Architecture, SOLID e padrões de projeto (Singleton, Factory Method, Strategy e Repository).",
+    "version": "1.0.0"
+  },
+  "host": "127.0.0.1:3000",
+  "basePath": "/api",
+  "schemes": ["http"],
+  "paths": {
+    "/livros": {
+      "get": {
+        "tags": ["Livros"],
+        "summary": "Lista todos os livros",
+        "responses": {
+          "200": { "description": "Lista de livros retornada com sucesso" }
+        }
+      },
+      "post": {
+        "tags": ["Livros"],
+        "summary": "Cadastra um novo livro",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["titulo", "autor", "isbn", "categoria", "quantidadeDisponivel"],
+              "properties": {
+                "titulo": { "type": "string", "example": "Clean Architecture" },
+                "autor": { "type": "string", "example": "Robert C. Martin" },
+                "isbn": { "type": "string", "example": "978-0134494166" },
+                "categoria": { "type": "string", "example": "Arquitetura de Software" },
+                "quantidadeDisponivel": { "type": "integer", "example": 3 }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": { "description": "Livro criado com sucesso" },
+          "400": { "description": "Dados inválidos" }
+        }
+      }
+    },
+    "/livros/{id}": {
+      "get": {
+        "tags": ["Livros"],
+        "summary": "Busca livro por ID",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "type": "integer" }],
+        "responses": {
+          "200": { "description": "Livro encontrado" },
+          "404": { "description": "Livro não encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Livros"],
+        "summary": "Atualiza um livro",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "type": "integer" },
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "titulo": { "type": "string" },
+                "autor": { "type": "string" },
+                "categoria": { "type": "string" },
+                "quantidadeDisponivel": { "type": "integer" }
+              }
+            }
+          }
+        ],
+        "responses": { "200": { "description": "Livro atualizado" } }
+      },
+      "delete": {
+        "tags": ["Livros"],
+        "summary": "Remove um livro",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "type": "integer" }],
+        "responses": { "204": { "description": "Livro removido" } }
+      }
+    },
+    "/usuarios": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Lista todos os usuários",
+        "responses": { "200": { "description": "Lista de usuários" } }
+      },
+      "post": {
+        "tags": ["Usuários"],
+        "summary": "Cadastra um usuário (ALUNO ou PROFESSOR)",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["nome", "matricula", "email", "tipo"],
+              "properties": {
+                "nome": { "type": "string", "example": "Maria Isabelle" },
+                "matricula": { "type": "string", "example": "2023101" },
+                "email": { "type": "string", "example": "isabelle@exemplo.com" },
+                "tipo": { "type": "string", "enum": ["ALUNO", "PROFESSOR"], "example": "ALUNO" }
+              }
+            }
+          }
+        ],
+        "responses": { "201": { "description": "Usuário criado" } }
+      }
+    },
+    "/usuarios/{id}": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Busca usuário por ID",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "type": "integer" }],
+        "responses": { "200": { "description": "Usuário encontrado" } }
+      },
+      "put": {
+        "tags": ["Usuários"],
+        "summary": "Atualiza usuário",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "type": "integer" },
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "nome": { "type": "string" },
+                "email": { "type": "string" },
+                "tipo": { "type": "string", "enum": ["ALUNO", "PROFESSOR"] }
+              }
+            }
+          }
+        ],
+        "responses": { "200": { "description": "Usuário atualizado" } }
+      },
+      "delete": {
+        "tags": ["Usuários"],
+        "summary": "Remove usuário",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "type": "integer" }],
+        "responses": { "204": { "description": "Usuário removido" } }
+      }
+    },
+    "/emprestimos": {
+      "get": {
+        "tags": ["Empréstimos"],
+        "summary": "Lista todos os empréstimos",
+        "responses": { "200": { "description": "Lista de empréstimos" } }
+      },
+      "post": {
+        "tags": ["Empréstimos"],
+        "summary": "Realiza um novo empréstimo",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["livroId", "usuarioId"],
+              "properties": {
+                "livroId": { "type": "integer", "example": 1 },
+                "usuarioId": { "type": "integer", "example": 1 }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": { "description": "Empréstimo realizado com sucesso" },
+          "400": { "description": "Regra de negócio violada (limite de 3, atraso ou sem estoque)" }
+        }
+      }
+    },
+    "/emprestimos/{id}/devolver": {
+      "patch": {
+        "tags": ["Empréstimos"],
+        "summary": "Registra a devolução de um empréstimo e repõe o estoque",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "type": "integer" }],
+        "responses": { "200": { "description": "Devolução registrada" } }
+      }
+    }
+  }
+}
